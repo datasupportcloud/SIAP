@@ -213,7 +213,7 @@ function render(M){
   $("catTitle").textContent="SPD per kategori, YTD 2025 vs 2026";
   $("kpis").innerHTML=M.kpi.map(([k,v,s,c],i)=>'<div class="kpi '+c+'">'+ICON[i]+'<div class="k">'+esc(k)+'</div><div class="v">'+esc(fN(v))+'</div><div class="s">'+esc(s)+'</div></div>').join("");
   const parts=M.regline.replace(/^Store Aktif per Region:\s*/i,"").split("|").map(s=>s.trim()).filter(Boolean);
-  $("regline").innerHTML=parts.length?'<span style="border:0;background:none;padding-left:0;color:var(--muted)">Bright Store aktif per region</span>'+parts.map(p=>'<span>'+esc(p)+'</span>').join(""):"";
+  $("regline").innerHTML=parts.length?'<span style="border:0;background:none;padding-left:0;color:var(--muted)">Bright Store aktif per region</span>'+parts.map(p=>'<span>'+esc(p.replace(/^R(\d+)\b/,'Region $1:'))+'</span>').join(""):"";
   $("hl").innerHTML=M.hl.map(h=>{
     const st=h.status.split("●").map(s=>s.trim()).filter(Boolean);
     const dEat=h.eat26!=null&&h.eat25!=null?h.eat26-h.eat25:null, dEb=h.ebitda26!=null&&h.ebitda25!=null?h.ebitda26-h.ebitda25:null;
@@ -228,7 +228,7 @@ function render(M){
   $("foot").textContent=M.foot;
   const maxSpd=Math.max(...M.region.map(r=>r.spd26||0));
   $("reg").innerHTML='<thead><tr><th>Region</th><th>Teritori</th><th>SPD 2025</th><th>SPD 2026</th><th>Growth</th><th>Shrinkage</th><th>Status</th><th>EAT (Rp jt)</th><th>EBITDA (Rp jt)</th><th>Store aktif</th></tr></thead><tbody>'+
-    M.region.map(r=>{const nas=/nasional/i.test(r.reg);return '<tr class="'+(nas?"nas":"")+'"><td>'+esc(nas?r.reg:"R"+r.reg)+'</td><td class="terr">'+esc(r.terr)+'</td><td>'+fN(r.spd25)+'</td><td><div class="bar"><span style="width:'+(nas?0:Math.round((r.spd26||0)/maxSpd*80))+'px"></span>'+fN(r.spd26)+'</div></td><td class="'+sign(r.growth)+'">'+(r.growth>=0?"▲ ":"▼ ")+fP(Math.abs(r.growth))+'</td><td>'+fP(r.shr,2)+'</td><td class="'+(/over/i.test(r.status)?"neg":"pos")+'">'+esc(r.status.replace("●","").trim())+'</td><td class="'+sign(r.eat)+'">'+fN(r.eat)+'</td><td class="'+sign(r.ebitda)+'">'+fN(r.ebitda)+'</td><td>'+fN(r.stores)+'</td></tr>';}).join("")+'</tbody>';
+    M.region.map(r=>{const nas=/nasional/i.test(r.reg);return '<tr class="'+(nas?"nas":"")+'"><td>'+esc(nas?r.reg:"Region "+r.reg)+'</td><td class="terr">'+esc(r.terr)+'</td><td>'+fN(r.spd25)+'</td><td><div class="bar"><span style="width:'+(nas?0:Math.round((r.spd26||0)/maxSpd*80))+'px"></span>'+fN(r.spd26)+'</div></td><td class="'+sign(r.growth)+'">'+(r.growth>=0?"▲ ":"▼ ")+fP(Math.abs(r.growth))+'</td><td>'+fP(r.shr,2)+'</td><td class="'+(/over/i.test(r.status)?"neg":"pos")+'">'+esc(r.status.replace("●","").trim())+'</td><td class="'+sign(r.eat)+'">'+fN(r.eat)+'</td><td class="'+sign(r.ebitda)+'">'+fN(r.ebitda)+'</td><td>'+fN(r.stores)+'</td></tr>';}).join("")+'</tbody>';
   const cmax=Math.max(...M.cats.flatMap(c=>[c.y25||0,c.y26||0]))||1;
   $("cats").innerHTML=M.cats.map(c=>{const g=c.y25?c.y26/c.y25-1:null;return '<div class="cat"><b><span>'+esc(c.name)+'</span><span class="'+sign(g)+'">'+(g==null?"":(g>=0?"▲ ":"▼ ")+fP(Math.abs(g)))+'</span></b>'+
     '<div class="row"><span>2025</span><div style="width:'+((c.y25||0)/cmax*100)+'%;background:var(--s25)"></div><span>'+fN(c.y25)+'</span></div>'+
@@ -264,7 +264,7 @@ function renderBasket(M){
       m("Basket size YTD","Rp"+fN(n.b26),'<span class="'+sign(g)+'">'+arrow(g)+'</span> vs Rp'+fN(n.b25)+' (2025)')+
       m("Transaksi YTD",fN(n.tr26),'<span class="'+sign(gt)+'">'+arrow(gt)+'</span> vs '+fN(n.tr25)+' (2025)')+'</div>'+
       '<div class="scroll" style="margin-top:12px"><table><thead><tr><th>Region</th><th>Basket 2025</th><th>Basket 2026</th><th>Growth</th><th>TRX 2026</th></tr></thead><tbody>'+
-      regs.map(x=>{const gg=gr(x.y.b25,x.y.b26);return '<tr><td>'+esc(x.r)+'</td><td>'+fN(x.y.b25)+'</td><td>'+fN(x.y.b26)+'</td><td class="'+sign(gg)+'">'+arrow(gg)+'</td><td>'+fN(x.y.tr26)+'</td></tr>';}).join("")+
+      regs.map(x=>{const gg=gr(x.y.b25,x.y.b26);return '<tr><td>'+esc(x.r.replace(/^R/,'Region '))+'</td><td>'+fN(x.y.b25)+'</td><td>'+fN(x.y.b26)+'</td><td class="'+sign(gg)+'">'+arrow(gg)+'</td><td>'+fN(x.y.tr26)+'</td></tr>';}).join("")+
       '</tbody></table></div>'+(miss.length?'<div class="foot">Data transaksi '+miss.join(", ")+' 2026 belum terisi, jadi bulan itu tidak dihitung.</div>':'')+
       '<div class="leg" style="margin-top:12px"><span><i style="background:var(--s25)"></i>2025</span><span><i style="background:var(--s26)"></i>2026</span></div><svg class="ch" id="chBs'+k+'"></svg></div>';
   }).join("");
