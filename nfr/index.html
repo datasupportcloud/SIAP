@@ -18,7 +18,7 @@
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 var(--font);overflow-x:clip}
 .wrap{max-width:1320px;margin:0 auto;padding-inline:max(16px,env(safe-area-inset-left,0px))}
-header{background:var(--blue);color:#fff}
+header{background:var(--red);color:#fff}
 header .wrap{display:flex;gap:12px 20px;align-items:center;flex-wrap:wrap;padding-block:16px}
 .ttl{flex:1 1 320px}
 h1{font:700 clamp(22px,3.2vw,32px)/1.1 var(--display);margin:0}
@@ -27,7 +27,7 @@ h1{font:700 clamp(22px,3.2vw,32px)/1.1 var(--display);margin:0}
 .chip{display:inline-flex;gap:6px;align-items:center;font-size:13px;padding:5px 11px;border-radius:999px;background:rgba(255,255,255,.16);white-space:nowrap}
 .chip i{width:8px;height:8px;border-radius:50%;background:#FFD24D}
 .chip.live i{background:#9BD15E}
-button{font:500 14px var(--font);border:0;border-radius:6px;padding:10px 14px;min-height:44px;cursor:pointer;background:#fff;color:var(--blue)}
+button{font:500 14px var(--font);border:0;border-radius:6px;padding:10px 14px;min-height:44px;cursor:pointer;background:#fff;color:var(--red)}
 button:disabled{opacity:.6;cursor:default}
 button:focus-visible,a:focus-visible{outline:2px solid #FFD24D;outline-offset:2px}
 a{color:inherit}
@@ -341,7 +341,7 @@ async function standaloneRefresh(){
     render(model(g));setSource(true,"Live · "+stampNow());setNote("");
     $("gen").textContent="Diambil langsung dari Google Sheet \"Database NFR - Overview\", "+stampNow()+".";
   }catch(e){
-    setSource(false,"Snapshot");setSource(false,HAS_SNAP?"Snapshot":"Belum ada data");setNote("Gagal membaca Google Sheet ("+e.message+"). Pastikan sheet dibagikan \"Anyone with the link\"."+(HAS_SNAP?" Yang tampil adalah snapshot.":""),true);
+    setSource(false,"Snapshot");setSource(false,HAS_SNAP?"Snapshot":"Belum ada data");setNote(HAS_SNAP?"":"Gagal membaca Google Sheet ("+e.message+"). Pastikan sheet dibagikan \"Anyone with the link\".",!HAS_SNAP);
   }finally{$("refreshBtn").disabled=false;}
 }
 $("refreshBtn").addEventListener("click",()=>IN_ARTIFACT?artifactRefresh():standaloneRefresh());
