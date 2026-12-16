@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dashboard Database NFR</title>
+<meta name="claude:search" content="Dashboard overview bisnis NFR: Bright Store, Bright Café, Autocare, keagenan LPG dan pelumas. Menampilkan jumlah unit aktif, SPD, shrinkage, EAT dan EBITDA year to date dibanding tahun lalu, performa per region, serta grafik bulanan. Bergaya dashboard korporat biru dengan kartu KPI, tabel region dan grafik garis serta batang. Data diambil dari Google Sheet.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Roboto+Condensed:wght@600;700&display=swap">
+<style>
+:root{
+  --blue:#005BAC;--navy:#0A2D6E;--red:#E1251B;--green:#5E9E2B;--amber:#C98A00;
+  --bg:#EEF2F7;--surface:#fff;--surface-2:#F5F7FB;--line:#D9E0EA;--fg:#1B2533;--muted:#5D6B7E;--grid:#E4E9F1;
+  --s25:#9AA8BA;--s26:#005BAC;
+  --font:"Roboto",Arial,Helvetica,sans-serif;--display:"Roboto Condensed","Roboto",Arial,sans-serif;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0E141C;--surface:#161E29;--surface-2:#1C2633;--line:#2A3646;--fg:#E6ECF3;--muted:#9AA8BA;--grid:#243040;--navy:#3B63A8;--s25:#5D6B7E;--s26:#4C9BE8;--green:#7AB541;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#0E141C;--surface:#161E29;--surface-2:#1C2633;--line:#2A3646;--fg:#E6ECF3;--muted:#9AA8BA;--grid:#243040;--navy:#3B63A8;--s25:#5D6B7E;--s26:#4C9BE8;--green:#7AB541;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 var(--font);overflow-x:clip}
+.wrap{max-width:1320px;margin:0 auto;padding-inline:max(16px,env(safe-area-inset-left,0px))}
+header{background:var(--blue);color:#fff}
+header .wrap{display:flex;gap:12px 20px;align-items:center;flex-wrap:wrap;padding-block:16px}
+.ttl{flex:1 1 320px}
+h1{font:700 clamp(22px,3.2vw,32px)/1.1 var(--display);margin:0}
+.ttl p{margin:4px 0 0;font-size:14px;opacity:.9}
+.src{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.chip{display:inline-flex;gap:6px;align-items:center;font-size:13px;padding:5px 11px;border-radius:999px;background:rgba(255,255,255,.16);white-space:nowrap}
+.chip i{width:8px;height:8px;border-radius:50%;background:#FFD24D}
+.chip.live i{background:#9BD15E}
+button{font:500 14px var(--font);border:0;border-radius:6px;padding:10px 14px;min-height:44px;cursor:pointer;background:#fff;color:var(--blue)}
+button:disabled{opacity:.6;cursor:default}
+button:focus-visible,a:focus-visible{outline:2px solid #FFD24D;outline-offset:2px}
+a{color:inherit}
+.note{font-size:13px;color:var(--muted);padding-top:10px;min-height:1em}
+.note.warn{color:var(--amber)}
+.sec{font:700 14px var(--display);letter-spacing:.3px;color:var(--muted);margin:22px 0 10px;display:flex;align-items:center;gap:10px}
+.sec::after{content:"";flex:1;height:1px;background:var(--line)}
+.kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+@media(max-width:1000px){.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:600px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.kpi{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:14px 16px}
+.kpi .k{font-size:13px;color:var(--muted);font-weight:500}
+.kpi .v{font:700 clamp(30px,4vw,42px)/1.1 var(--display);font-variant-numeric:tabular-nums;margin:4px 0 2px}
+.kpi .s{font-size:13px;color:var(--muted)}
+.kpi.ob .v{color:var(--blue)} .kpi.ot .v{color:var(--navy)}
+.grp{display:flex;gap:12px;font-size:12px;font-weight:700;margin-bottom:6px;color:var(--muted)}
+.regline{font-size:14px;margin-top:10px;display:flex;flex-wrap:wrap;gap:6px 8px}
+.regline span{background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:3px 10px;font-variant-numeric:tabular-nums}
+.hl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media(max-width:860px){.hl{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:16px}
+.card h3{font:700 20px var(--display);margin:0 0 2px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:baseline}
+.badges{display:flex;gap:6px;flex-wrap:wrap}
+.b{font:700 12px var(--font);padding:2px 9px;border-radius:999px;white-space:nowrap}
+.b.up{background:color-mix(in srgb,var(--green) 20%,transparent);color:var(--fg)}
+.b.dn{background:var(--red);color:#fff}
+.metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 18px;margin-top:12px}
+.m .lab{font-size:13px;color:var(--muted)}
+.m .big{font:700 26px/1.15 var(--display);font-variant-numeric:tabular-nums}
+.m .cmp{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.pos{color:var(--green)} .neg{color:var(--red)}
+.notes{margin:12px 0 0;padding-left:18px;font-size:14px}
+.notes li{margin:3px 0}
+.foot{font-size:12.5px;color:var(--muted);margin-top:8px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:14px}
+th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th{font-size:12.5px;color:var(--muted);font-weight:500;background:var(--surface-2)}
+th:nth-child(-n+2),td:nth-child(-n+2){text-align:left}
+td.terr{white-space:normal;min-width:150px}
+tr.nas td{font-weight:700;border-top:2px solid var(--line)}
+.bar{display:flex;align-items:center;gap:8px;justify-content:flex-end}
+.bar span{display:inline-block;height:8px;border-radius:2px;background:var(--blue)}
+.charts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media(max-width:860px){.charts{grid-template-columns:minmax(0,1fr)}}
+.card h4{font:700 16px var(--display);margin:0}
+.card .sub{font-size:13px;color:var(--muted);margin:2px 0 8px}
+.leg{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--muted);margin-bottom:4px}
+.leg i{display:inline-block;width:12px;height:3px;border-radius:2px;margin-right:5px;vertical-align:middle}
+svg.ch{width:100%;height:250px;display:block;overflow:visible}
+svg text{fill:var(--muted);font:12px var(--font)}
+.cats{display:grid;gap:12px;margin-top:6px}
+.cat .row{display:grid;grid-template-columns:44px minmax(0,1fr) 64px;gap:8px;align-items:center;font-size:13px;font-variant-numeric:tabular-nums}
+.cat .row div{height:14px;border-radius:2px}
+.cat b{font-size:14px;display:flex;justify-content:space-between}
+footer{color:var(--muted);font-size:13px;padding-block:22px 30px}
+@media(max-width:600px){table{font-size:13px}}
+@media(prefers-reduced-motion:no-preference){.bar span,.cat .row div{transition:width .3s}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <div class="ttl"><h1 id="title">Overview Database NFR</h1><p id="asof">Own Brand &amp; Other Bisnis PT Pertamina Retail</p></div>
+  <div class="src"><span class="chip" id="srcChip"><i></i><span id="srcTxt">Snapshot</span></span><button type="button" id="refreshBtn">Muat data terbaru</button></div>
+</div></header>
+<main class="wrap">
+  <div class="note" id="note"></div>
+
+  <div class="sec">Unit aktif</div>
+  <div class="kpis" id="kpis"></div>
+  <div class="regline" id="regline"></div>
+
+  <div class="sec" id="hlTitle">Highlight performance Own Brand</div>
+  <div class="hl" id="hl"></div>
+  <div class="card" style="margin-top:12px"><h4>Catatan</h4><ul class="notes" id="notes"></ul><div class="foot" id="foot"></div></div>
+
+  <div class="sec" id="regTitle">Performance Bright Store per region</div>
+  <div class="card" style="padding:0"><div class="scroll"><table id="reg"></table></div></div>
+
+  <div class="sec">Tren bulanan</div>
+  <div class="charts">
+    <div class="card"><h4>SPD Bright Store per bulan</h4><div class="sub">Rata-rata penjualan per hari, Rp ribu</div><div class="leg"><span><i style="background:var(--s25)"></i>2025</span><span><i style="background:var(--s26)"></i>2026</span></div><svg class="ch" id="chSpd"></svg></div>
+    <div class="card"><h4 id="catTitle">SPD per kategori</h4><div class="sub">YTD, Rp ribu per hari</div><div class="leg"><span><i style="background:var(--s25)"></i>2025</span><span><i style="background:var(--s26)"></i>2026</span></div><div class="cats" id="cats"></div></div>
+    <div class="card"><h4>Shrinkage (Losses + Waste) per bulan</h4><div class="sub">% terhadap nett sales, target 0,50%</div><div class="leg"><span><i style="background:var(--s25)"></i>2025</span><span><i style="background:var(--s26)"></i>2026</span><span><i style="background:var(--red)"></i>Target</span></div><svg class="ch" id="chShr"></svg></div>
+    <div class="card"><h4>EAT &amp; EBITDA Bright Store 2026</h4><div class="sub">Per bulan, Rp juta</div><div class="leg"><span><i style="background:var(--navy)"></i>EAT</span><span><i style="background:var(--s26)"></i>EBITDA</span></div><svg class="ch" id="chEat"></svg></div>
+  </div>
+</main>
+<footer class="wrap" id="gen"></footer>
+
+<script type="application/json" id="snapshot">{"grid": [[], ["", "OVERVIEW DATABASE NFR — OWN BRAND & OTHER BISNIS PT PERTAMINA RETAIL"], [], ["", "Data YTD November 2026  |  Sumber: sheet SPD, Shrinkage & Laporan Laba Rugi Based P&L"], [], ["", "", "", "OWN BRAND BISNIS", "", "", "", "", "", "", "", "", "OTHER BISNIS"], [], ["", "Bright Store Aktif", "", "", "Bright Café Aktif", "", "", "Autocare Swakelola Aktif", "", "", "", "Keagenan LPG Aktif", "", "", "Keagenan Pelumas"], ["", 113, "", "", 9, "", "", 6, "", "", "", 60, "", "", 22], [], [], ["", "Store", "", "", "Café", "", "", "Outlet", "", "", "", "dari 83 keagenan (PSO 55 | NPSO 5)", "", "", "Customer B2B Pelumas"], ["", "Store Aktif per Region: R3 46  |  R4 29  |  R5 18  |  R6 19  |  R7 1"], [], [], ["", "", "", "", "", "HIGHLIGHT PERFORMANCE OWN BRAND  —  YTD NOVEMBER 2026 vs 2025"], [], ["", "Bisnis", "SPD YTD Nov (Rp/hari)", "", "", "Shrinkage L+W YTD Nov", "", "", "EAT YTD Nov (Rp)", "", "", "EBITDA YTD Nov (Rp)", "", "", "Status"], ["", "", 2025, 2026, "Growth", 2025, 2026, "Target", 2025, 2026, "Δ", 2025, 2026, "Δ"], ["", "Bright Store", 4277589.690123, 4910548.06649, 0.147971, 0.0049, 0.001628, 0.005, -3893710037.498396, -5220812135.689373, -1327102098.190977, 2061037675.501603, 3730261445.677292, 1669223770.175689, "● SPD naik   ● Shrinkage OK"], ["", "Bright Café", 4668690.116474, 5829967.099253, 0.248737, -0.002632, -0.000775, 0.005, -1471743845.574389, "n/a", "", -87246314.574389, "n/a", "", "● SPD naik   ● Shrinkage OK"], [], ["", "Catatan"], ["", "• SPD Bright Store YTD Nov naik 14,8% (Rp4.277.590 → Rp4.910.548/hari); Bright Café naik 24,9%."], ["", "• Shrinkage L+W Bright Store YTD Nov 0,16% vs target 0,50% (2025: 0,49%)."], ["", "• EAT Bright Store YTD Nov Rp-5.221 jt, EBITDA Rp3.730 jt."], ["", "• Laba rugi Bright Café 2026 belum tersedia di database (hanya 2025)."], [], [], [], [], [], ["", "Shrinkage = (Losses + Waste) ÷ Nett Sales. EAT = Net Income After Proportion. Store aktif = status 'Aktif' di sheet SPD Store Based PL 2026."], [], [], ["", "", "", "", "", "PERFORMANCE BRIGHT STORE PER REGION — YTD NOVEMBER 2026"], [], ["", "Region", "Teritory", "", "SPD YTD Nov 2025", "SPD YTD Nov 2026", "Growth SPD", "Shrinkage L+W YTD Nov", "Status Shrinkage", "EAT YTD Nov (jt)", "EBITDA YTD Nov (jt)", "Store Aktif"], ["", 3, "Jakarta, Tangerang & Banten", "", 5786455.471182, 6464032.430224, 0.117097, 0.00035, "● On Target", 2980.837001, 5430.104698, 46], ["", 4, "Jawa Bagian Barat", "", 4149681.734223, 4772018.952836, 0.149972, 0.001457, "● On Target", -2189.822112, 162.516052, 29], ["", 5, "Jawa Bagian Tengah", "", 2785542.540237, 3076547.770293, 0.10447, 0.008068, "● Over", -948.332378, 383.155792, 18], ["", 6, "Jawa Bagian Timur", "", 2774872.325643, 3375810.404664, 0.216564, 0.002227, "● On Target", -4785.681784, -2085.135388, 19], ["", 7, "Kalimantan", "", 1070879.40613, 1117068.772455, 0.043132, 0.002147, "● On Target", -277.812862, -160.379709, 1], ["", "Nasional", "", "", 4277589.690123, 4910548.06649, 0.147971, 0.001628, "● On Target", -5220.812136, 3730.261446, 113], [], [], ["", "", "TRENDLINE SPD BRIGHT STORE MONTHLY 2025 vs 2026", "", "", "", "", "", "", "", "SPD YTD NOV PER KATEGORI 2025 vs 2026"], [], [], [], [], [], [], [], [], [], [], [], [], [], [], [], [], [], [], [], [], [], [], [], [], ["", "", "SHRINKAGE (L+W) MONTHLY vs TARGET 0,50%", "", "", "", "", "", "", "", "EAT & EBITDA BRIGHT STORE MONTHLY 2026 (Rp jt)"], [], [], [], [], [], [], [], [], [], [], [], [], [], [], [], [], [], [], [], [], [], [], [], [], ["", "Data bantu chart ada di baris 99–118 (klik + di kiri untuk membuka)."], [], [], ["", "DATA CHART (helper)", "Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"], ["", "SPD 2025 (Rp rb)", 3900, 4151, 3722, 4168, 4089, 4401, 4378, 4314, 4324, 5085, 4654, 4870], ["", "SPD 2026 (Rp rb)", 4253, 4284, 5114, 4911, 5037, 5114, 5168, 4985, 4975, 5086, 5044, "#N/A"], [], ["", "Bulan", "Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"], ["", "Shrinkage 2025 (%)", 0.49, 1.06, 0.68, 0.41, 0.48, 0.39, 0.37, 0.78, 0.3, 0.22, 0.29, 0.71], ["", "Shrinkage 2026 (%)", 0.35, 0.23, 0.09, 0.19, 0.24, 0.12, 0.12, 0.1, 0.11, 0.1, 0.2, "#N/A"], ["", "Target (%)", 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5], [], ["", "Bulan", "Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"], ["", "EAT 2026 (jt)", -2685, -1567, -1194, -1511, 1492, -804, 1341, 351, 674, 577, -1895, "#N/A"], ["", "EBITDA 2026 (jt)", -2118, -791, -587, -956, 2026, 72, 2036, 965, 1258, 1211, 612, "#N/A"], [], ["", "Kategori", "YTD Nov 2025 (Rp rb)", "YTD Nov 2026 (Rp rb)"], ["", "Store", 2988, 3227], ["", "LPG", 833, 1054], ["", "Pelumas", 377, 575], ["", "MO", 79, 55], [], []], "generated": "16 Des 2026"}</script>
+<script>
+{
+"use strict";
+const SHEET_ID="16n5fnUj6l1kUT3KTGhUb5yj-unrV2WaPfFTtUfHW4f0", TAB="Overview Database NFR";
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const MON=["Jan","Feb","Mar","Apr","Mei","Jun","Jul","Agu","Sep","Okt","Nov","Des"];
+
+// Parse a cell: raw number (Excel snapshot) or Indonesian-formatted text from Google Sheets
+function num(v){
+  if(typeof v==="number")return v;
+  if(v==null)return null;
+  let s=String(v).trim();if(!s||/^#|n\/a/i.test(s))return null;
+  let neg=false;
+  if(/^\(.*\)$/.test(s)){neg=true;s=s.slice(1,-1);}
+  s=s.replace(/[▲▼●Rp\s]/g,"");
+  if(s.startsWith("▼"))neg=true;
+  let mult=1;
+  if(/jt$/i.test(s)){mult=1e6;s=s.replace(/jt$/i,"");}
+  let pct=false;if(s.endsWith("%")){pct=true;s=s.slice(0,-1);}
+  s=s.replace(/\./g,"").replace(",",".");
+  let n=parseFloat(s);if(isNaN(n))return null;
+  if(String(v).includes("▼")&&n>0)n=-n;
+  if(neg)n=-n;
+  if(pct)n=n/100;
+  return n*mult;
+}
+const txt=v=>v==null?"":String(v).trim();
+
+function model(g){
+  const C=(a1)=>{const m=a1.match(/^([A-Z]+)(\d+)$/);const c=m[1].charCodeAt(0)-65;const r=+m[2]-1;return (g[r]||[])[c];};
+  const row=(r,c0,n)=>Array.from({length:n},(_,i)=>(g[r-1]||[])[c0+i]);
+  const hl=r=>({name:txt(C("B"+r)),spd25:num(C("C"+r)),spd26:num(C("D"+r)),growth:num(C("E"+r)),shr25:num(C("F"+r)),shr26:num(C("G"+r)),target:num(C("H"+r)),eat25:num(C("I"+r)),eat26:num(C("J"+r)),ebitda25:num(C("L"+r)),ebitda26:num(C("M"+r)),status:txt(C("O"+r))});
+  const region=[];
+  for(let r=39;r<=44;r++){if(!txt(C("B"+r)))continue;region.push({reg:txt(C("B"+r)),terr:txt(C("C"+r)),spd25:num(C("E"+r)),spd26:num(C("F"+r)),growth:num(C("G"+r)),shr:num(C("H"+r)),status:txt(C("I"+r)),eat:num(C("J"+r)),ebitda:num(C("K"+r)),stores:num(C("L"+r))});}
+  const months=r=>row(r,2,12).map(num);
+  const cats=[];
+  for(let r=114;r<=119;r++){const n=txt(C("B"+r));if(n)cats.push({name:n,y25:num(C("C"+r)),y26:num(C("D"+r))});}
+  return{
+    title:txt(C("B2")),asof:txt(C("B4")),hlTitle:txt(C("F16")),regTitle:txt(C("F36"))||txt(C("B36")),catTitle:txt(C("K47")),
+    kpi:[["Bright Store aktif",num(C("B9")),txt(C("B12")),"ob"],["Bright Café aktif",num(C("E9")),txt(C("E12")),"ob"],["Autocare swakelola aktif",num(C("H9")),txt(C("H12")),"ob"],["Keagenan LPG aktif",num(C("L9")),txt(C("L12")),"ot"],["Keagenan pelumas",num(C("O9")),txt(C("O12")),"ot"]],
+    regline:txt(C("B13")),
+    hl:[hl(20),hl(21)],
+    notes:[24,25,26,27,28,29,30,31].map(r=>txt(C("B"+r))).filter(Boolean),
+    foot:txt(C("B33")),
+    region,
+    spd25:months(101),spd26:months(102),shr25:months(105),shr26:months(106),target:months(107),eat:months(110),ebitda:months(111),cats
+  };
+}
+
+const fN=(n,d=0)=>n==null?"–":n.toLocaleString("id-ID",{minimumFractionDigits:d,maximumFractionDigits:d});
+const fP=(n,d=1)=>n==null?"–":fN(n*100,d)+"%";
+const fJt=n=>n==null?"n/a":(n<0?"−":"")+"Rp"+fN(Math.abs(n)/1e6)+" jt";
+const sign=n=>n==null?"":(n>=0?"pos":"neg");
+
+function render(M){
+  $("title").textContent="Overview Database NFR";
+  $("asof").textContent="Own Brand & Other Bisnis PT Pertamina Retail · "+M.asof;
+  $("hlTitle").textContent=M.hlTitle?cap(M.hlTitle):"Highlight performance";
+  $("regTitle").textContent=M.regTitle?cap(M.regTitle):"Performance per region";
+  $("catTitle").textContent="SPD per kategori, YTD 2025 vs 2026";
+  $("kpis").innerHTML=M.kpi.map(([k,v,s,c])=>'<div class="kpi '+c+'"><div class="k">'+esc(k)+'</div><div class="v">'+esc(fN(v))+'</div><div class="s">'+esc(s)+'</div></div>').join("");
+  const parts=M.regline.replace(/^Store Aktif per Region:\s*/i,"").split("|").map(s=>s.trim()).filter(Boolean);
+  $("regline").innerHTML=parts.length?'<span style="border:0;background:none;padding-left:0;color:var(--muted)">Bright Store aktif per region</span>'+parts.map(p=>'<span>'+esc(p)+'</span>').join(""):"";
+  $("hl").innerHTML=M.hl.map(h=>{
+    const st=h.status.split("●").map(s=>s.trim()).filter(Boolean);
+    const dEat=h.eat26!=null&&h.eat25!=null?h.eat26-h.eat25:null, dEb=h.ebitda26!=null&&h.ebitda25!=null?h.ebitda26-h.ebitda25:null;
+    return '<div class="card"><h3>'+esc(h.name)+'<span class="badges">'+st.map(s=>'<span class="b '+(/naik|OK/i.test(s)?"up":"dn")+'">'+esc(s)+'</span>').join("")+'</span></h3><div class="metrics">'+
+      m("SPD YTD (Rp/hari)","Rp"+fN(h.spd26),'<span class="'+sign(h.growth)+'">'+(h.growth>=0?"▲ ":"▼ ")+fP(Math.abs(h.growth))+'</span> vs Rp'+fN(h.spd25)+' (2025)')+
+      m("Shrinkage L+W YTD",fP(h.shr26,2),'<span class="'+(h.shr26<=h.target?"pos":"neg")+'">target '+fP(h.target,2)+'</span> · 2025: '+fP(h.shr25,2))+
+      m("EAT YTD",fJt(h.eat26),h.eat26==null?"2025: "+fJt(h.eat25)+" · 2026 belum tersedia":'Δ <span class="'+sign(dEat)+'">'+fJt(dEat)+'</span> vs '+fJt(h.eat25))+
+      m("EBITDA YTD",fJt(h.ebitda26),h.ebitda26==null?"2025: "+fJt(h.ebitda25)+" · 2026 belum tersedia":'Δ <span class="'+sign(dEb)+'">'+fJt(dEb)+'</span> vs '+fJt(h.ebitda25))+
+      '</div></div>';
+  }).join("");
+  $("notes").innerHTML=M.notes.map(n=>'<li>'+esc(n.replace(/^•\s*/,""))+'</li>').join("");
+  $("foot").textContent=M.foot;
+  const maxSpd=Math.max(...M.region.map(r=>r.spd26||0));
+  $("reg").innerHTML='<thead><tr><th>Region</th><th>Teritori</th><th>SPD 2025</th><th>SPD 2026</th><th>Growth</th><th>Shrinkage</th><th>Status</th><th>EAT (Rp jt)</th><th>EBITDA (Rp jt)</th><th>Store aktif</th></tr></thead><tbody>'+
+    M.region.map(r=>{const nas=/nasional/i.test(r.reg);return '<tr class="'+(nas?"nas":"")+'"><td>'+esc(nas?r.reg:"R"+r.reg)+'</td><td class="terr">'+esc(r.terr)+'</td><td>'+fN(r.spd25)+'</td><td><div class="bar"><span style="width:'+(nas?0:Math.round((r.spd26||0)/maxSpd*80))+'px"></span>'+fN(r.spd26)+'</div></td><td class="'+sign(r.growth)+'">'+(r.growth>=0?"▲ ":"▼ ")+fP(Math.abs(r.growth))+'</td><td>'+fP(r.shr,2)+'</td><td class="'+(/over/i.test(r.status)?"neg":"pos")+'">'+esc(r.status.replace("●","").trim())+'</td><td class="'+sign(r.eat)+'">'+fN(r.eat)+'</td><td class="'+sign(r.ebitda)+'">'+fN(r.ebitda)+'</td><td>'+fN(r.stores)+'</td></tr>';}).join("")+'</tbody>';
+  const cmax=Math.max(...M.cats.flatMap(c=>[c.y25||0,c.y26||0]))||1;
+  $("cats").innerHTML=M.cats.map(c=>{const g=c.y25?c.y26/c.y25-1:null;return '<div class="cat"><b><span>'+esc(c.name)+'</span><span class="'+sign(g)+'">'+(g==null?"":(g>=0?"▲ ":"▼ ")+fP(Math.abs(g)))+'</span></b>'+
+    '<div class="row"><span>2025</span><div style="width:'+((c.y25||0)/cmax*100)+'%;background:var(--s25)"></div><span>'+fN(c.y25)+'</span></div>'+
+    '<div class="row"><span>2026</span><div style="width:'+((c.y26||0)/cmax*100)+'%;background:var(--s26)"></div><span>'+fN(c.y26)+'</span></div></div>';}).join("");
+  CUR=M;drawAll();
+}
+const cap=s=>{s=s.replace(/\s+/g," ").trim();return s.charAt(0)+s.slice(1).toLowerCase().replace(/\bytd\b/g,"YTD").replace(/\bvs\b/g,"vs").replace(/\bnfr\b/g,"NFR").replace(/\bnovember\b/,"November").replace(/\bbright store\b/,"Bright Store").replace(/\bown brand\b/,"Own Brand").replace(/\bspd\b/g,"SPD");};
+function m(l,b,c){return '<div class="m"><div class="lab">'+esc(l)+'</div><div class="big">'+esc(b)+'</div><div class="cmp">'+c+'</div></div>';}
+
+// ---------- charts (SVG drawn at actual width) ----------
+let CUR=null;
+function axes(svg,W,H,P,lo,hi,fmt){
+  const y=v=>P.t+(H-P.t-P.b)*(1-(v-lo)/(hi-lo));
+  let s="";const step=nice((hi-lo)/4);
+  for(let v=Math.ceil(lo/step)*step;v<=hi+1e-9;v+=step){s+='<line x1="'+P.l+'" x2="'+(W-P.r)+'" y1="'+y(v)+'" y2="'+y(v)+'" stroke="var(--grid)"'+(Math.abs(v)<1e-9?' stroke-width="1.5" style="stroke:var(--line)"':'')+'/><text x="'+(P.l-6)+'" y="'+(y(v)+4)+'" text-anchor="end">'+fmt(v)+'</text>';}
+  const bw=(W-P.l-P.r)/12;
+  MON.forEach((mn,i)=>{if(W<420&&i%2)return;s+='<text x="'+(P.l+bw*(i+.5))+'" y="'+(H-6)+'" text-anchor="middle">'+mn+'</text>';});
+  return{y,bw,s};
+}
+function nice(x){const p=10**Math.floor(Math.log10(x));const f=x/p;return (f<=1?1:f<=2?2:f<=2.5?2.5:f<=5?5:10)*p;}
+function line(vals,y,bw,P,color,dash){
+  const pts=vals.map((v,i)=>v==null?null:[P.l+bw*(i+.5),y(v)]);
+  let d="",on=false;pts.forEach(p=>{if(!p){on=false;return;}d+=(on?"L":"M")+p[0].toFixed(1)+","+p[1].toFixed(1);on=true;});
+  return '<path d="'+d+'" fill="none" stroke="'+color+'" stroke-width="2.5"'+(dash?' stroke-dasharray="5 4"':'')+'/>'+(dash?"":pts.filter(Boolean).map(p=>'<circle cx="'+p[0]+'" cy="'+p[1]+'" r="3" fill="'+color+'"/>').join(""));
+}
+function lastLabel(vals,y,bw,P,color,fmt){let i=vals.length-1;while(i>=0&&vals[i]==null)i--;if(i<0)return"";return '<text x="'+(P.l+bw*(i+.5))+'" y="'+(y(vals[i])-9)+'" text-anchor="middle" style="fill:'+color+';font-weight:700">'+fmt(vals[i])+'</text>';}
+function drawLines(svg,series,fmt,lab){
+  const W=svg.clientWidth||600,H=250,P={l:46,r:12,t:18,b:24};
+  const all=series.flatMap(s=>s.v).filter(v=>v!=null);if(!all.length){svg.innerHTML="";return;}
+  let lo=Math.min(0,...all),hi=Math.max(...all)*1.12;
+  const a=axes(svg,W,H,P,lo,hi,fmt);
+  svg.setAttribute("viewBox","0 0 "+W+" "+H);
+  svg.innerHTML=a.s+series.map(s=>line(s.v,a.y,a.bw,P,s.c,s.dash)).join("")+series.filter(s=>!s.dash).map(s=>lastLabel(s.v,a.y,a.bw,P,s.c,lab)).slice(-1).join("");
+}
+function drawBars(svg,series,fmt){
+  const W=svg.clientWidth||600,H=250,P={l:46,r:12,t:14,b:24};
+  const all=series.flatMap(s=>s.v).filter(v=>v!=null);if(!all.length){svg.innerHTML="";return;}
+  let lo=Math.min(0,...all)*1.1,hi=Math.max(0,...all)*1.1;
+  const a=axes(svg,W,H,P,lo,hi,fmt);
+  const gw=a.bw*.72,w=gw/series.length;
+  let s=a.s;
+  series.forEach((sr,k)=>sr.v.forEach((v,i)=>{if(v==null)return;const x=P.l+a.bw*i+(a.bw-gw)/2+w*k;const y0=a.y(0),y1=a.y(v);s+='<rect x="'+x.toFixed(1)+'" y="'+Math.min(y0,y1).toFixed(1)+'" width="'+Math.max(1,w-1.5).toFixed(1)+'" height="'+Math.abs(y1-y0).toFixed(1)+'" rx="1.5" fill="'+(v<0&&sr.neg?sr.neg:sr.c)+'"><title>'+MON[i]+" · "+sr.n+": Rp"+fN(v)+' jt</title></rect>';}));
+  svg.setAttribute("viewBox","0 0 "+W+" "+H);svg.innerHTML=s;
+}
+function drawAll(){
+  if(!CUR)return;const M=CUR;
+  drawLines($("chSpd"),[{v:M.spd25,c:"var(--s25)"},{v:M.spd26,c:"var(--s26)"}],v=>fN(v),v=>fN(v));
+  drawLines($("chShr"),[{v:M.target,c:"var(--red)",dash:true},{v:M.shr25,c:"var(--s25)"},{v:M.shr26,c:"var(--s26)"}],v=>fN(v,v<1&&v>0?2:1)+"%",v=>fN(v,2)+"%");
+  drawBars($("chEat"),[{v:M.eat,c:"var(--navy)",n:"EAT",neg:"var(--red)"},{v:M.ebitda,c:"var(--s26)",n:"EBITDA",neg:"color-mix(in srgb,var(--red) 55%,transparent)"}],v=>fN(v));
+}
+const ro=new ResizeObserver(()=>drawAll());["chSpd","chShr","chEat"].forEach(id=>ro.observe($(id)));
+
+// ---------- data sources ----------
+const snap=JSON.parse($("snapshot").textContent);
+const stampNow=()=>{const d=new Date();return d.getDate()+" "+MON[d.getMonth()]+" "+d.getFullYear()+", "+String(d.getHours()).padStart(2,"0")+"."+String(d.getMinutes()).padStart(2,"0");};
+function setSource(live,t){$("srcChip").className="chip"+(live?" live":"");$("srcTxt").textContent=t;}
+function setNote(t,warn){$("note").textContent=t||"";$("note").className="note"+(warn?" warn":"");}
+const HAS_SNAP=snap.grid&&snap.grid.length>0;
+if(HAS_SNAP){render(model(snap.grid));
+$("gen").textContent="Snapshot dari file Database NFR (Auto Update).xlsx, "+snap.generated+". Sumber live: Google Sheet \"Database NFR - Overview\".";}
+else{setSource(false,"Belum ada data");}
+
+const IN_ARTIFACT=!!(window.claude&&typeof window.claude.use==="function");
+let mcp=null;
+async function artifactRefresh(){
+  $("refreshBtn").disabled=true;setSource(false,"Memuat...");
+  try{
+    if(!mcp)mcp=await window.claude.use("mcp");
+    if(!mcp)throw{code:"unavailable"};
+    const res=await mcp.callTool("Google Sheets","get_values",{spreadsheetId:SHEET_ID,range:"'"+TAB+"'!A1:R119"},{cache:false});
+    let p=res.payload;if(typeof p==="string"){try{p=JSON.parse(p);}catch(e){}}
+    const v=(p&&p.values)||[];if(!v.length)throw{code:"empty"};
+    render(model(v));setSource(true,"Live · "+stampNow());setNote("");
+    $("gen").textContent="Diambil langsung dari Google Sheet \"Database NFR - Overview\", "+stampNow()+".";
+  }catch(e){
+    const c=e&&e.code;
+    setSource(false,"Snapshot");
+    setNote(c==="server_not_connected"?"Tambahkan connector Google Sheets di claude.ai (Settings > Connectors) untuk data terbaru. Yang tampil adalah snapshot."
+      :c==="needs_reauth"?"Sambungkan ulang Google Sheets di claude.ai (Settings > Connectors). Yang tampil adalah snapshot."
+      :(c==="not_in_manifest"||c==="approval_required"||c==="unavailable")?"Akses Google Sheets belum diizinkan untuk halaman ini. Yang tampil adalah snapshot."
+      :"Gagal mengambil data dari Google Sheet ("+(c||"error")+"). Yang tampil adalah snapshot.",true);
+  }finally{$("refreshBtn").disabled=false;}
+}
+// Standalone (e.g. GitHub Pages): Google Visualization query, sheet must be shared "Anyone with the link"
+let jn=0;
+function gviz(){
+  return new Promise((res,rej)=>{
+    const cb="__nfr"+(++jn);const s=document.createElement("script");
+    const t=setTimeout(()=>{done();rej(new Error("timeout"));},45000);
+    function done(){clearTimeout(t);delete window[cb];s.remove();}
+    window[cb]=d=>{done();d&&d.status!=="error"?res(d.table):rej(new Error((d&&d.errors&&d.errors[0]&&d.errors[0].detailed_message)||"query error"));};
+    s.onerror=()=>{done();rej(new Error("network"));};
+    s.src="https://docs.google.com/spreadsheets/d/"+SHEET_ID+"/gviz/tq?sheet="+encodeURIComponent(TAB)+"&range=A1:R119&headers=0&tqx="+encodeURIComponent("out:json;responseHandler:"+cb);
+    document.head.appendChild(s);
+  });
+}
+async function standaloneRefresh(){
+  $("refreshBtn").disabled=true;setSource(false,"Memuat...");
+  try{
+    const t=await gviz();
+    const g=t.rows.map(r=>(r.c||[]).map(c=>c==null?"":(typeof c.v==="number"?c.v:(c.f!=null?c.f:(c.v==null?"":c.v)))));
+    render(model(g));setSource(true,"Live · "+stampNow());setNote("");
+    $("gen").textContent="Diambil langsung dari Google Sheet \"Database NFR - Overview\", "+stampNow()+".";
+  }catch(e){
+    setSource(false,"Snapshot");setSource(false,HAS_SNAP?"Snapshot":"Belum ada data");setNote("Gagal membaca Google Sheet ("+e.message+"). Pastikan sheet dibagikan \"Anyone with the link\"."+(HAS_SNAP?" Yang tampil adalah snapshot.":""),true);
+  }finally{$("refreshBtn").disabled=false;}
+}
+$("refreshBtn").addEventListener("click",()=>IN_ARTIFACT?artifactRefresh():standaloneRefresh());
+if(IN_ARTIFACT){
+  setNote("Menampilkan snapshot. Klik \"Muat data terbaru\" untuk mengambil data langsung dari Google Sheet.");
+  (async()=>{try{const p=await window.claude.use("permissions");const st=p?await p.state("mcp:Google Sheets").catch(()=>""):"";if(st==="granted")artifactRefresh();}catch(e){}})();
+}else{standaloneRefresh();}
+}
+</script>
+</body>
+</html>
