@@ -164,7 +164,7 @@ nav.tabs a.on{color:var(--red);border-bottom-color:var(--red)}
 <script>
 {
 "use strict";
-const SHEET_ID="16n5fnUj6l1kUT3KTGhUb5yj-unrV2WaPfFTtUfHW4f0", TAB="Overview Database NFR";
+const SHEET_ID="16n5fnUj6l1kUT3KTGhUb5yj-unrV2WaPfFTtUfHW4f0", TAB="Overview Database NFR", FEED="Web Feed"; // Web Feed = TO_TEXT copy of the Overview tab so gviz returns every cell as text
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const MON=["Jan","Feb","Mar","Apr","Mei","Jun","Jul","Agu","Sep","Okt","Nov","Des"];
@@ -422,7 +422,7 @@ function gviz(){
     function done(){clearTimeout(t);delete window[cb];s.remove();}
     window[cb]=d=>{done();d&&d.status!=="error"?res(d.table):rej(new Error((d&&d.errors&&d.errors[0]&&d.errors[0].detailed_message)||"query error"));};
     s.onerror=()=>{done();rej(new Error("network"));};
-    s.src="https://docs.google.com/spreadsheets/d/"+SHEET_ID+"/gviz/tq?sheet="+encodeURIComponent(TAB)+"&range=A1:R320&headers=0&tqx="+encodeURIComponent("out:json;responseHandler:"+cb);
+    s.src="https://docs.google.com/spreadsheets/d/"+SHEET_ID+"/gviz/tq?sheet="+encodeURIComponent(FEED)+"&range=A1:R320&headers=0&tqx="+encodeURIComponent("out:json;responseHandler:"+cb);
     document.head.appendChild(s);
   });
 }
